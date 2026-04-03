@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock, Paper, Scissors</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f0f0f0; min-height: 100vh;
+    display: flex; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 3rem 1rem;
+  }
+  .container {
+    background: #fff; border-radius: 20px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    padding: 2rem; width: 100%; max-width: 420px;
+    height: fit-content; text-align: center;
+  }
+  h1 { font-size: 24px; font-weight: 500; color: #111; margin-bottom: .25rem; }
+  .subtitle { font-size: 14px; color: #888; margin-bottom: 1.75rem; }
+
+  .choices { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.75rem; }
+  .choice-btn {
+    padding: 16px 8px; border-radius: 12px;
+    border: 1px solid #e0e0e0; background: #fff;
+    color: #111; cursor: pointer; font-family: inherit;
+    transition: background 0.1s, transform 0.1s;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .choice-btn:hover { background: #f5f5f5; transform: translateY(-2px); }
+  .choice-btn:active { transform: scale(0.96); }
+  .choice-btn.selected { border-color: #b3c8fa; background: #e8f0fe; }
+  .choice-btn.selected .choice-label { color: #1a56db; }
+  .choice-icon  { font-size: 36px; display: block; margin-bottom: 6px; }
+  .choice-label { font-size: 14px; font-weight: 500; color: #111; }
+
+  .arena {
+    display: none; background: #fff;
+    border: 1px solid #e8e8e8; border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 1.25rem;
+  }
+  .arena-row {
+    display: flex; align-items: center; justify-content: space-around;
+    margin-bottom: 1rem;
+  }
+  .arena-side { text-align: center; }
+  .arena-label { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .arena-icon  { font-size: 48px; line-height: 1; }
+  .arena-vs { font-size: 22px; font-weight: 500; color: #ccc; }
+  #result-text { font-size: 20px; font-weight: 500; }
+  #result-sub  { font-size: 14px; color: #888; margin-top: 4px; }
+
+  .scoreboard {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 10px; margin-bottom: 1.5rem;
+  }
+  .score-box { border-radius: 8px; padding: 12px; }
+  .score-box.wins   { background: #d4edda; }
+  .score-box.draws  { background: #f5f5f5; }
+  .score-box.losses { background: #fde8e8; }
+  .score-label { font-size: 12px; margin-bottom: 2px; }
+  .score-box.wins   .score-label { color: #2e7d4f; }
+  .score-box.draws  .score-label { color: #888; }
+  .score-box.losses .score-label { color: #c0392b; }
+  .score-val { font-size: 24px; font-weight: 500; }
+  .score-box.wins   .score-val { color: #2e7d4f; }
+  .score-box.draws  .score-val { color: #888; }
+  .score-box.losses .score-val { color: #c0392b; }
+
+  #history-section { display: none; margin-bottom: 1rem; }
+  .history-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 8px; text-align: left; }
+  #history-list  { display: flex; flex-direction: column; gap: 6px; }
+  .history-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; background: #f7f7f7;
+    border-radius: 8px; font-size: 13px; color: #111;
+  }
+  .history-row .outcome { font-weight: 500; }
+  .outcome.win  { color: #2e7d4f; }
+  .outcome.draw { color: #888; }
+  .outcome.loss { color: #c0392b; }
+
+  .btn-reset {
+    padding: 9px 24px; font-size: 14px;
+    border-radius: 8px; border: 1px solid #ccc;
+    background: #f5f5f5; color: #555;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-reset:hover { background: #ebebeb; }
+  .btn-reset:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Rock, Paper, Scissors</h1>
+  <p class="subtitle">Pick your move!</p>
+
+  <div class="choices">
+    <button class="choice-btn" id="btn-rock"     onclick="play('rock')">
+      <span class="choice-icon">🪨</span>
+      <span class="choice-label">Rock</span>
+    </button>
+    <button class="choice-btn" id="btn-paper"    onclick="play('paper')">
+      <span class="choice-icon">📄</span>
+      <span class="choice-label">Paper</span>
+    </button>
+    <button class="choice-btn" id="btn-scissors" onclick="play('scissors')">
+      <span class="choice-icon">✂️</span>
+      <span class="choice-label">Scissors</span>
+    </button>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="arena-row">
+      <div class="arena-side">
+        <div class="arena-label">You</div>
+        <div class="arena-icon" id="player-icon"></div>
+      </div>
+      <div class="arena-vs">vs</div>
+      <div class="arena-side">
+        <div class="arena-label">Computer</div>
+        <div class="arena-icon" id="cpu-icon"></div>
+      </div>
+    </div>
+    <div id="result-text"></div>
+    <div id="result-sub"></div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-box wins">
+      <div class="score-label">Wins</div>
+      <div class="score-val" id="score-w">0</div>
+    </div>
+    <div class="score-box draws">
+      <div class="score-label">Draws</div>
+      <div class="score-val" id="score-d">0</div>
+    </div>
+    <div class="score-box losses">
+      <div class="score-label">Losses</div>
+      <div class="score-val" id="score-l">0</div>
+    </div>
+  </div>
+
+  <div id="history-section">
+    <div class="history-title">Recent rounds</div>
+    <div id="history-list"></div>
+  </div>
+
+  <button class="btn-reset" onclick="resetGame()">Reset</button>
+</div>
+
+<script>
+  const icons = { rock:'🪨', paper:'📄', scissors:'✂️' };
+  const moves = ['rock', 'paper', 'scissors'];
+  const beats = { rock:'scissors', scissors:'paper', paper:'rock' };
+  let scores = { w:0, d:0, l:0 }, history = [];
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function play(player) {
+    const cpu = moves[Math.floor(Math.random() * 3)];
+    let outcome, resText, resSub, color;
+
+    if (player === cpu) {
+      outcome='d'; resText="It's a draw!";
+      resSub=`Both chose ${player}.`; color='#888';
+    } else if (beats[player] === cpu) {
+      outcome='w'; resText='You win!';
+      resSub=`${cap(player)} beats ${cpu}.`; color='#2e7d4f';
+    } else {
+      outcome='l'; resText='Computer wins!';
+      resSub=`${cap(cpu)} beats ${player}.`; color='#c0392b';
+    }
+
+    scores[outcome]++;
+    history.unshift({ player, cpu, outcome, resText });
+    if (history.length > 5) history.pop();
+
+    document.getElementById('player-icon').textContent = icons[player];
+    document.getElementById('cpu-icon').textContent    = icons[cpu];
+    document.getElementById('result-text').textContent = resText;
+    document.getElementById('result-text').style.color = color;
+    document.getElementById('result-sub').textContent  = resSub;
+    document.getElementById('arena').style.display     = 'block';
+
+    document.getElementById('score-w').textContent = scores.w;
+    document.getElementById('score-d').textContent = scores.d;
+    document.getElementById('score-l').textContent = scores.l;
+
+    moves.forEach(m => {
+      document.getElementById('btn-'+m).classList.toggle('selected', m === player);
+    });
+
+    renderHistory();
+  }
+
+  function renderHistory() {
+    document.getElementById('history-section').style.display = 'block';
+    const labels = { w:'Win', d:'Draw', l:'Loss' };
+    const cls    = { w:'win', d:'draw', l:'loss' };
+    document.getElementById('history-list').innerHTML = history.map(h => `
+      <div class="history-row">
+        <span>${icons[h.player]} vs ${icons[h.cpu]}</span>
+        <span class="outcome ${cls[h.outcome]}">${labels[h.outcome]}</span>
+      </div>
+    `).join('');
+  }
+
+  function resetGame() {
+    scores = { w:0, d:0, l:0 }; history = [];
+    ['score-w','score-d','score-l'].forEach(id => document.getElementById(id).textContent = '0');
+    document.getElementById('arena').style.display          = 'none';
+    document.getElementById('history-section').style.display = 'none';
+    document.getElementById('history-list').innerHTML        = '';
+    moves.forEach(m => document.getElementById('btn-'+m).classList.remove('selected'));
+  }
+</script>
+</body>
+</html>
